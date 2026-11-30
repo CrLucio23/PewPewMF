@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -43,6 +44,7 @@ public class PrenotazioneService {
     }
 
     @Transactional
+    @PreAuthorize("isAuthenticated() and !hasRole('ADMIN')")
     public Prenotazione creaPrenotazione(Long sessioneId, boolean conNoleggio,
                                          Collection<Long> attrezzatureIds) {
         return confermaPrenotazione(sessioneId, conNoleggio, attrezzatureIds);
@@ -57,6 +59,7 @@ public class PrenotazioneService {
     }
 
     @Transactional
+    @PreAuthorize("isAuthenticated() and !hasRole('ADMIN')")
     public Prenotazione confermaPrenotazione(Long sessioneId, boolean conNoleggio,
                                              Collection<Long> attrezzaturaIds) {
         Utente utente = utenti.getUtenteCorrente();

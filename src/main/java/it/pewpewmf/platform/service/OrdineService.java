@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -33,6 +34,7 @@ public class OrdineService {
 
     // L'attributo di sessione "carrello" contiene una Map<Long, Integer>: id articolo -> quantità.
     @Transactional
+    @PreAuthorize("isAuthenticated() and !hasRole('ADMIN')")
     public Ordine creaOrdine(HttpSession sessione) {
         Ordine ordine = new Ordine();
         ordine.setUtente(utenti.getUtenteCorrente());

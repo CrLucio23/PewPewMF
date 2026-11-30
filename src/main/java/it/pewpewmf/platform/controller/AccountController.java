@@ -6,6 +6,7 @@ import it.pewpewmf.platform.service.PrenotazioneService;
 import it.pewpewmf.platform.service.TicketSupportoService;
 import it.pewpewmf.platform.service.UtenteService;
 import org.springframework.stereotype.Controller;
+import it.pewpewmf.platform.model.enums.RuoloUtente;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +30,9 @@ public class AccountController {
 
     @GetMapping("/account")
     public String account(Model model) {
+        if (utenti.getUtenteCorrente().getRuolo() == RuoloUtente.ADMIN) {
+            return "redirect:/admin";
+        }
         model.addAttribute("utente", utenti.getUtenteCorrente());
         model.addAttribute("ordini", ordini.getStoricoUtente());
         model.addAttribute("prenotazioni", prenotazioni.getStoricoUtente());

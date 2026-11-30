@@ -632,3 +632,35 @@ body.is-background .marquee-track { animation-play-state: paused; }
 @media(max-width:767px){.home-featured h2 { font-size: clamp(28px,7.7vw,36px); }}
 
 .article-media .gear-illustration { max-height: 380px; }
+
+.admin-shell { max-width: 1440px; }
+.admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 24px 0; }
+.admin-heading h1 { font-size: 28px; margin: 0 0 8px; }
+.admin-heading p { margin: 0; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.admin-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 40px; margin-top: 32px; }
+.admin-overview h2 { font-size: 20px; }
+.admin-product-list, .admin-event-list { list-style: none; padding: 0; margin: 0 0 24px; }
+.admin-product-list li { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--color-military-green); padding: 16px 0; }
+.admin-product-list li > div:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.admin-product-list img { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
+.admin-product-list p { font-size: 12px; margin: 4px 0 0; }
+.admin-row-action { display: grid; gap: 8px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.admin-event-list li { padding: 16px 0; border-bottom: 1px solid var(--color-military-green); overflow-wrap: anywhere; }
+.admin-event-list h3 { font-size: 16px; margin-bottom: 8px; }
+.admin-event-list p, .admin-event-list time { font-size: 13px; }
+.admin-form { max-width: 860px; }
+.admin-form fieldset { background: var(--color-dark-mountain); border: 1px solid var(--color-military-green); padding: 24px; margin: 24px 0; min-width: 0; }
+.admin-form legend { float: none; width: auto; padding: 0 8px; font-size: 18px; }
+.admin-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.admin-field-wide { grid-column: 1 / -1; }
+.admin-form label { display: block; font-size: 14px; margin-bottom: 8px; }
+.admin-form input:not([type=checkbox]), .admin-form select, .admin-form textarea { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; color: var(--color-cream-text); background: var(--color-black-outline); border: 1px solid var(--color-military-green); border-radius: 2px; }
+.admin-form textarea { resize: vertical; }
+.admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus { outline: 2px solid var(--color-gold-orange); outline-offset: 2px; }
+.admin-form input[type=checkbox] { accent-color: var(--color-gold-orange); width: 18px; height: 18px; }
+.admin-form .admin-checkbox { display: flex; gap: 12px; align-items: center; padding: 8px 0; }
+.admin-form #foto-help { font-size: 13px; margin: 12px 0 0; }
+.admin-photo { object-fit: contain; display: block; margin-bottom: 16px; max-width: 100%; }
+@media(max-width:900px) { .admin-overview { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media(max-width:600px) { .admin-heading { align-items: flex-start; }.admin-heading h1 { font-size: 24px; }.admin-fields { grid-template-columns: minmax(0, 1fr); }.admin-form fieldset { padding: 16px; }.admin-product-list li { flex-wrap: wrap; gap: 12px; }.admin-row-action { width: 100%; display: flex; justify-content: space-between; }.admin-product-list img { width: 48px; height: 48px; } }

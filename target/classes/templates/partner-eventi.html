@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,7 +68,7 @@
                    th:href="@{/partner/{id}(id=${partner.id})}" th:text="${partner.nome}"></a>
                 <span th:if="${#lists.isEmpty(evento.partners)}">Nessun partner associato.</span>
             </div>
-            <a class="outline-button" th:href="@{/prenotazioni(eventoId=${evento.id})}">Sessioni di gioco dell’evento</a>
+            <a sec:authorize="!hasRole('ADMIN')" class="outline-button" th:href="@{/prenotazioni(eventoId=${evento.id})}">Sessioni di gioco dell’evento</a>
         </div>
     </article>
 </div>

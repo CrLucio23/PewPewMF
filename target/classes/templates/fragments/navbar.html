@@ -19,11 +19,12 @@
         <div id="nav-links" class="nav-links">
             <a th:href="@{/}" aria-current="page">Armeria</a>
             <a th:href="@{/catalogo}">Catalogo</a>
-            <a th:href="@{/prenotazioni}">Sessioni</a>
+            <a sec:authorize="!hasRole('ADMIN')" th:href="@{/prenotazioni}">Sessioni</a>
             <a th:href="@{/partner}">Partner &amp; Eventi</a>
             <a class="support-link" th:href="@{/ticket}"><span class="operational"><i aria-hidden="true"></i></span>Supporto 24/7</a>
-            <a class="cart-link" th:href="@{/carrello}">Carrello (<span class="cart-count" th:text="${session.carrello != null ? #maps.size(session.carrello) : 0}">0</span>)</a>
-            <a class="account-link" sec:authorize="isAuthenticated()" th:href="@{/account}">Account</a>
+            <a class="cart-link" sec:authorize="!hasRole('ADMIN')" th:href="@{/carrello}">Carrello (<span class="cart-count" th:text="${session.carrello != null ? #maps.size(session.carrello) : 0}">0</span>)</a>
+            <a class="account-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Area admin</a>
+            <a class="account-link" sec:authorize="isAuthenticated() and !hasRole('ADMIN')" th:href="@{/account}">Account</a>
             <a class="account-link" sec:authorize="!isAuthenticated()" th:href="@{/login}">Accedi</a>
         </div>
     </div>

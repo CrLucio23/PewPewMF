@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,7 +113,7 @@
             <span class="discover-link">Esplora gli eventi <span aria-hidden="true">↗</span></span>
         </a>
     </section>
-    <footer class="armory-footer"><span>PEWPEW MF / Softair &amp; Mil-Sim</span><a th:href="@{/prenotazioni}">Il setup è pronto? Prenota la tua sessione ↗</a></footer>
+    <footer class="armory-footer"><span>PEWPEW MF / Softair &amp; Mil-Sim</span><a sec:authorize="!hasRole('ADMIN')" th:href="@{/prenotazioni}">Il setup è pronto? Prenota la tua sessione ↗</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Gestisci prodotti ed eventi ↗</a></footer>
 </main>
 <template id="featured-product-template">
     <article class="featured-product">

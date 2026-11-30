@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin :: head('Aggiungi evento')}"></head>
+<body>
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<main id="main-content" class="discovery-shell admin-shell">
+    <a class="detail-link" th:href="@{/admin}">Torna all’area admin</a>
+    <header class="admin-heading"><div><h1>Aggiungi evento</h1><p>Pubblica un’operazione nel calendario e associa i partner coinvolti.</p></div></header>
+    <form class="admin-form" method="post" th:action="@{/admin/eventi}" th:object="${evento}">
+        <div class="feedback-error" role="alert" th:if="${#fields.hasAnyErrors()}"><p>Controlla i dati dell’evento.</p><ul><li th:each="errore : ${#fields.allErrors()}" th:text="${errore}"></li></ul></div>
+        <fieldset><legend>Dettagli evento</legend><div class="admin-fields">
+            <div class="admin-field-wide"><label for="titolo">Titolo</label><input id="titolo" th:field="*{titolo}" maxlength="255" required></div>
+            <div class="admin-field-wide"><label for="luogo">Luogo</label><input id="luogo" th:field="*{luogo}" maxlength="255" required></div>
+            <div><label for="inizio">Data e ora di inizio</label><input id="inizio" type="datetime-local" th:field="*{dataInizio}" required></div>
+            <div><label for="fine">Data e ora di fine</label><input id="fine" type="datetime-local" th:field="*{dataFine}" required></div>
+            <div class="admin-field-wide"><label for="descrizione">Descrizione</label><textarea id="descrizione" th:field="*{descrizione}" rows="5" maxlength="10000"></textarea></div>
+        </div></fieldset>
+        <fieldset><legend>Partner coinvolti</legend><p th:if="${#lists.isEmpty(partners)}">Non ci sono partner disponibili.</p>
+            <label class="admin-checkbox" th:each="partner : ${partners}"><input type="checkbox" th:field="*{partnerIds}" th:value="${partner.id}"><span th:text="${partner.nome}"></span></label>
+        </fieldset>
+        <div class="admin-actions"><button class="primary-button" type="submit">Pubblica evento</button><a class="outline-button" th:href="@{/admin}">Annulla</a></div>
+    </form>
+</main>
+<script th:replace="~{catalogo :: pageScripts}"></script>
+</body>
+</html>
