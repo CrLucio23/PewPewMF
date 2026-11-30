@@ -1,7 +1,14 @@
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\config\CustomUserDetailsService.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\config\DataSeeder.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\config\SecurityConfig.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\AccountController.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\AuthController.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\CarrelloController.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\CatalogoController.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\HomeController.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\PartnerEventoController.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\PrenotazioneController.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\controller\TicketSupportoController.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\dto\AttrezzaturaSoldatoDTO.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\model\Attrezzatura.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\model\DettaglioOrdine.java
@@ -29,6 +36,7 @@ C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platfor
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\repository\UtenteRepository.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\service\AttrezzaturaService.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\service\BusinessException.java
+C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\service\CarrelloService.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\service\OrdineService.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\service\PartnerEventoService.java
 C:\Users\lucio\Desktop\Uni\IS\progetto\Project\src\main\java\it\pewpewmf\platform\service\PrenotazioneService.java
