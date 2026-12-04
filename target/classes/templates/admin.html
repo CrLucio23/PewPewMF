@@ -9,37 +9,40 @@
     <link rel="icon" type="image/png" th:href="@{/images/logo-pewpew.png}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
 </head>
-<body>
-<a class="skip-link" href="#main-content">Vai al contenuto</a>
+<body xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
-<main id="main-content" class="discovery-shell admin-shell">
-    <header class="admin-heading">
-        <div><h1>Area admin</h1><p>Gestisci l’attrezzatura e il calendario PEWPEW MF.</p></div>
-        <form method="post" th:action="@{/logout}"><button type="submit" class="outline-button">Esci</button></form>
-    </header>
-    <p class="feedback-success" role="status" th:if="${conferma != null}" th:text="${conferma}"></p>
-    <p class="feedback-error" role="alert" th:if="${errore != null}" th:text="${errore}"></p>
-    <nav class="admin-actions" aria-label="Gestione"><a class="primary-button" th:href="@{/admin/prodotti/nuovo}">Aggiungi prodotto</a><a class="outline-button" th:href="@{/admin/eventi/nuovo}">Aggiungi evento</a></nav>
-    <div class="admin-overview">
-        <section aria-labelledby="products-title">
-            <div class="section-heading"><h2 id="products-title">Prodotti</h2><span th:text="${#lists.size(prodotti) + ' in catalogo'}"></span></div>
-            <p class="empty-results" th:if="${#lists.isEmpty(prodotti)}">Il catalogo è vuoto. Aggiungi il primo prodotto con la sua foto.</p>
-            <ul class="admin-product-list">
-                <li th:each="prodotto : ${prodotti}">
-                    <img th:if="${!#strings.isEmpty(prodotto.immagineUrl)}" th:src="${prodotto.immagineUrl}" th:alt="${prodotto.nome}" width="64" height="64" loading="lazy">
-                    <div><a th:href="@{/admin/prodotti/{id}/modifica(id=${prodotto.id})}" th:text="${prodotto.nome}"></a><p><span th:text="${prodotto.codiceSku}"></span> · <span th:text="${prodotto.zonaCorpo}"></span></p><p th:text="${'Vendita: ' + prodotto.disponibilitaVendita + ' · Noleggio: ' + prodotto.disponibilitaNoleggio}"></p></div>
-                    <div class="admin-row-action"><span th:text="${#numbers.formatDecimal(prodotto.prezzoAcquisto,1,'POINT',2,'COMMA') + ' €'}"></span><a class="detail-link" th:href="@{/admin/prodotti/{id}/modifica(id=${prodotto.id})}" th:attr="aria-label=${'Modifica ' + prodotto.nome}">Modifica</a></div>
-                </li>
-            </ul>
-        </section>
-        <section aria-labelledby="events-title">
-            <div class="section-heading"><h2 id="events-title">Eventi</h2><span th:text="${#lists.size(eventi) + ' pubblicati'}"></span></div>
-            <p class="empty-results" th:if="${#lists.isEmpty(eventi)}">Nessun evento pubblicato.</p>
-            <ul class="admin-event-list"><li th:each="evento : ${eventi}"><h3 th:text="${evento.titolo}"></h3><p th:text="${evento.luogo}"></p><time th:datetime="${evento.dataInizio}" th:text="${#temporals.format(evento.dataInizio,'dd/MM/yyyy HH:mm')}"></time></li></ul>
-            <a class="detail-link" th:href="@{/partner#eventi}">Visualizza il calendario pubblico</a>
-        </section>
-    </div>
-</main>
-<script th:replace="~{catalogo :: pageScripts}"></script>
-</body>
-</html>
+<main id="main-content" class="discovery-shell panel-shell">
+<header class="admin-heading"><div><h1>Area personale</h1><p>Benvenuto, <strong th:text="${utente.username}"></strong> · <span th:text="${utente.ruolo}"></span></p></div><form method="post" th:action="@{/logout}"><button class="outline-button">Esci</button></form></header>
+<p th:if="${conferma}" th:text="${conferma}" class="feedback-success" role="status"></p><p th:if="${errore}" th:text="${errore}" class="feedback-error" role="alert"></p>
+<div class="panel-layout">
+<aside><nav class="panel-nav" aria-label="Pannelli disponibili">
+<a href="#panoramica">Panoramica</a><a th:href="@{/account#profilo}">Profilo</a><a th:href="@{/account#indirizzi}">Indirizzi</a><a th:href="@{/account#ordini}">Acquisti</a><a th:href="@{/account#prenotazioni}">I miei eventi</a>
+<th:block sec:authorize="hasAnyRole('ADMIN','SUPPORTO')"><a href="#catalogo">Gestione catalogo</a><a href="#ordini">Gestione ordini</a><a th:href="@{/ticket}">Assistenza</a></th:block>
+<th:block sec:authorize="hasAnyRole('ADMIN','ORGANIZZATORE')"><a th:href="@{/admin/eventi/nuovo}">Creazione evento</a><a href="#eventi">Gestione eventi</a><a href="#calendario">Calendario personale</a></th:block>
+<th:block sec:authorize="hasRole('ADMIN')"><a href="#partners">Aggiunta partner</a><a href="#utenti">Gestione utenti</a></th:block>
+</nav></aside>
+<div class="panel-content">
+<section id="panoramica" class="profile-panel"><h2>Panoramica</h2><p>Il tuo ruolo attivo è <strong th:text="${utente.ruolo}"></strong>. Nella barra laterale trovi tutti i moduli disponibili.</p></section>
+<th:block sec:authorize="hasAnyRole('ADMIN','SUPPORTO')">
+<section id="catalogo" class="account-section"><div class="section-heading"><h2>Gestione catalogo</h2><a class="primary-button" th:href="@{/admin/prodotti/nuovo}">+ Aggiungi prodotto</a></div>
+<p th:if="${#lists.isEmpty(prodotti)}">Nessun prodotto presente.</p><div class="panel-products">
+<article class="history-card panel-product" th:each="p : ${prodotti}" th:classappend="${p.disponibilitaVendita le 0 ? 'product-empty' : ''}">
+<form class="product-delete" method="post" th:action="@{/admin/prodotti/{id}/elimina(id=${p.id})}" onsubmit="return confirm('Rimuovere il prodotto dal catalogo?')"><button class="outline-button" aria-label="Elimina prodotto" title="Elimina prodotto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></form>
+<img th:if="${p.immagineUrl}" th:src="${p.immagineUrl}" th:alt="${p.nome}" loading="lazy"><h3 th:text="${p.nome}"></h3><p th:text="${'ID: ' + p.id}"></p>
+<p th:classappend="${p.disponibilitaVendita lt 5 ? 'stock-low' : ''}" th:text="${'In magazzino: ' + p.disponibilitaVendita}"></p><p th:text="${p.disponibilitaVendita le 0 ? 'Esaurito' : 'Disponibile'}"></p><p class="history-total" th:text="${#numbers.formatDecimal(p.prezzoAcquisto,1,2) + ' €'}"></p><a class="outline-button" th:href="@{/admin/prodotti/{id}/modifica(id=${p.id})}">Modifica</a>
+</article></div></section>
+<section id="ordini" class="account-section"><h2>Gestione ordini</h2><p th:if="${#lists.isEmpty(ordini)}">Nessun ordine presente.</p><div class="panel-table"><table><thead><tr><th>ID / Acquirente</th><th>Data</th><th>Totale</th><th>Stato</th><th>Dettagli</th></tr></thead><tbody>
+<tr th:each="o : ${ordini}"><td><span th:text="${o.id}"></span><br><span th:text="${o.utente.username}"></span></td><td th:text="${#temporals.format(o.dataOrdine,'dd/MM/yyyy HH:mm')}"></td><td th:text="${#numbers.formatDecimal(o.totale,1,2) + ' €'}"></td><td><form method="post" th:action="@{/admin/ordini/{id}/stato(id=${o.id})}"><label th:for="${'stato-' + o.id}" th:text="${o.statoOrdine}"></label><select name="stato" th:id="${'stato-' + o.id}"><option th:each="s : ${ {'IN_PREPARAZIONE','SPEDITO','CONSEGNATO'} }" th:value="${s}" th:text="${s}" th:selected="${s == o.statoOrdine}"></option></select><button class="outline-button">Salva</button></form></td>
+<td><details><summary>Visualizza</summary><p th:text="${o.utente.nome + ' ' + o.utente.cognome}"></p><p th:text="${o.utente.email}"></p><p th:text="${'Pagamento: ' + (o.metodoPagamento ?: 'Non disponibile')}"></p><p th:text="${'Spedizione: ' + (o.indirizzoSpedizione ?: 'Non disponibile')}"></p><ul><li th:each="r : ${o.dettagli}"><img th:if="${r.attrezzatura.immagineUrl}" th:src="${r.attrezzatura.immagineUrl}" th:alt="${r.attrezzatura.nome}" width="64" height="64"><span th:text="${r.attrezzatura.nome + ' · ' + r.quantita + ' × ' + r.prezzoUnitario + ' € = ' + r.subtotale + ' €'}"></span></li></ul></details></td></tr>
+</tbody></table></div></section></th:block>
+<th:block sec:authorize="hasAnyRole('ADMIN','ORGANIZZATORE')">
+<section id="eventi" class="account-section"><div class="section-heading"><h2>Gestione eventi</h2><a class="outline-button" th:href="@{/admin/eventi/nuovo}">Crea evento</a></div><p th:if="${#lists.isEmpty(eventi)}">Nessun evento pubblicato.</p>
+<article class="history-card" th:each="e : ${eventi}"><h3 th:text="${e.titolo}"></h3><p th:text="${e.luogo + ' · Campo ' + (e.numeroCampo ?: 'Non indicato')}"></p><time th:text="${#temporals.format(e.dataInizio,'dd/MM/yyyy HH:mm')}"></time><p th:text="${'Organizzatori: ' + #lists.size(e.organizzatori)}"></p><p th:text="${'Capienza: ' + (e.massimoPartecipanti ?: 'Non indicata') + ' · Quota: ' + (e.quotaPartecipativa ?: 'Non indicata') + ' €'}"></p><div class="admin-actions"><a class="outline-button" th:href="@{/admin/eventi/{id}/modifica(id=${e.id})}">Modifica</a><form method="post" th:action="@{/admin/eventi/{id}/partecipa(id=${e.id})}"><button class="outline-button">Partecipa come organizzatore</button></form></div></article></section>
+<section id="calendario" class="account-section"><h2>Calendario personale</h2><p th:if="${#lists.isEmpty(calendario)}">Non partecipi ancora a eventi come organizzatore.</p><article class="history-card" th:each="e : ${calendario}"><h3 th:text="${e.titolo}"></h3><p><time th:text="${#temporals.format(e.dataInizio,'dd/MM/yyyy HH:mm')}"></time> — <time th:text="${#temporals.format(e.dataFine,'dd/MM/yyyy HH:mm')}"></time></p><p th:text="${e.luogo}"></p></article></section></th:block>
+<th:block sec:authorize="hasRole('ADMIN')">
+<section id="partners" class="account-section"><h2>Aggiunta partner</h2><form class="admin-form" method="post" th:action="@{/admin/partners}"><label for="partner-nome">Nome</label><input id="partner-nome" name="nome" maxlength="255" required><label for="partner-descrizione">Descrizione</label><textarea id="partner-descrizione" name="descrizione" maxlength="10000" required></textarea><label for="fornitura">Cosa fornisce</label><input id="fornitura" name="fornitura" maxlength="255" required><label for="sede">Sede legale</label><input id="sede" name="sede" maxlength="255" required><button class="primary-button">Aggiungi partner</button></form></section>
+<section id="utenti" class="account-section"><h2>Gestione utenti attivi</h2><p th:if="${#lists.isEmpty(utenti)}">Nessun utente gestibile.</p><div class="panel-table"><table><thead><tr><th>Nome completo</th><th>Email</th><th>Ruolo</th><th>Azioni</th></tr></thead><tbody><tr th:each="u : ${utenti}"><td th:text="${u.nome + ' ' + u.cognome}"></td><td th:text="${u.email}"></td><td th:text="${u.ruolo}"></td><td><details><summary>Modifica</summary><form class="admin-form" method="post" th:action="@{/admin/utenti/{id}(id=${u.id})}"><label>Nome<input name="nome" th:value="${u.nome}" maxlength="100" required></label><label>Cognome<input name="cognome" th:value="${u.cognome}" maxlength="100" required></label><label>Email<input name="email" type="email" th:value="${u.email}" maxlength="255" required></label><label>Telefono<input name="telefono" th:value="${u.telefono}" maxlength="30"></label><button class="outline-button">Salva</button></form></details><form method="post" th:action="@{/admin/utenti/{id}/blocca(id=${u.id})}" onsubmit="return confirm('Bloccare questo utente?')"><button class="outline-button">Blocca</button></form></td></tr></tbody></table></div></section>
+</th:block>
+</div></div></main><script th:replace="~{catalogo :: pageScripts}"></script>
+<script th:src="@{/js/account-panels.js}"></script>
+</body></html>

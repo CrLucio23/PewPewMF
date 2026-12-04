@@ -41,6 +41,19 @@ public class Evento {
 
     private String immagineUrl;
 
+    @jakarta.persistence.ManyToMany
+    private List<Utente> organizzatori = new ArrayList<>();
+    private Integer numeroCampo;
+    private Integer massimoPartecipanti;
+    private java.math.BigDecimal quotaPartecipativa;
+    public List<Utente> getOrganizzatori() { return organizzatori; }
+    public Integer getNumeroCampo() { return numeroCampo; }
+    public void setNumeroCampo(Integer valore) { numeroCampo = valore; }
+    public Integer getMassimoPartecipanti() { return massimoPartecipanti; }
+    public void setMassimoPartecipanti(Integer valore) { massimoPartecipanti = valore; }
+    public java.math.BigDecimal getQuotaPartecipativa() { return quotaPartecipativa; }
+    public void setQuotaPartecipativa(java.math.BigDecimal valore) { quotaPartecipativa = valore; }
+
     @ManyToMany
     @JoinTable(name = "evento_partner",
             joinColumns = @JoinColumn(name = "evento_id"),

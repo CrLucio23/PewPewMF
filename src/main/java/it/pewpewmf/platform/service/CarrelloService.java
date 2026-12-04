@@ -48,6 +48,7 @@ public class CarrelloService {
             throw new BusinessException("Articolo o quantità non validi");
         }
         Attrezzatura articolo = attrezzature.getAttrezzatura(id);
+        if (articolo.isArchiviato()) throw new BusinessException("Prodotto rimosso dal catalogo.");
         synchronized (sessione) {
             Map<Long, Integer> contenuto = contenuto(sessione);
             long nuovaQuantita = (long) contenuto.getOrDefault(id, 0) + quantita;

@@ -21,13 +21,16 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, it.pewpewmf.platform.repository.UtenteRepository utenti) throws Exception {
         var loginSuccess = new SavedRequestAwareAuthenticationSuccessHandler();
         loginSuccess.setDefaultTargetUrl("/account");
         return http.authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/favicon.ico").permitAll()
-                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/utenti/**", "/admin/partners/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/prodotti/**", "/admin/ordini/**").hasAnyRole("ADMIN", "SUPPORTO")
+                        .requestMatchers("/admin/eventi/**").hasAnyRole("ADMIN", "ORGANIZZATORE")
+                        .requestMatchers("/admin", "/admin/**").hasAnyRole("ADMIN", "SUPPORTO", "ORGANIZZATORE")
                         .requestMatchers("/carrello", "/carrello/aggiungi", "/carrello/rimuovi")
                                 .access(new WebExpressionAuthorizationManager("!hasRole('ADMIN')"))
                         .requestMatchers("/carrello/**", "/prenotazioni/**")
@@ -46,6 +49,22 @@ public class SecurityConfig {
                     }
                 }).permitAll())
                 .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/?logout"))
+                .addFilterAfter(new org.springframework.web.filter.OncePerRequestFilter() {
+                    @Override
+                    protected void doFilterInternal(jakarta.servlet.http.HttpServletRequest request,
+                            jakarta.servlet.http.HttpServletResponse response, jakarta.servlet.FilterChain chain)
+                            throws java.io.IOException, jakarta.servlet.ServletException {
+                        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+                        if (auth != null && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)
+                                && utenti.findByUsername(auth.getName()).map(u -> u.isBloccato()).orElse(true)) {
+                            new org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler()
+                                    .logout(request, response, auth);
+                            response.sendRedirect(request.getContextPath() + "/login?blocked");
+                            return;
+                        }
+                        chain.doFilter(request, response);
+                    }
+                }, org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
                 .build();
     }
 }

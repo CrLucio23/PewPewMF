@@ -20,18 +20,73 @@ public class AdminController {
     private final AdminService admin;
     private final AttrezzaturaService attrezzature;
     private final PartnerEventoService partners;
+    private final UtenteService utenti;
 
-    public AdminController(AdminService admin, AttrezzaturaService attrezzature, PartnerEventoService partners) {
+    public AdminController(AdminService admin, AttrezzaturaService attrezzature, PartnerEventoService partners, UtenteService utenti) {
         this.admin = admin;
         this.attrezzature = attrezzature;
         this.partners = partners;
+        this.utenti = utenti;
     }
 
     @GetMapping
     public String area(Model model) {
-        model.addAttribute("prodotti", attrezzature.getCatalogo());
-        model.addAttribute("eventi", partners.getEventi());
+        model.addAttribute("utente", utenti.getUtenteCorrente());
+        model.addAllAttributes(admin.getPannelli());
         return "admin";
+    }
+
+    @PostMapping("/prodotti/{id}/elimina")
+    public String elimina(@PathVariable Long id, RedirectAttributes redirect) {
+        admin.eliminaProdotto(id);
+        redirect.addFlashAttribute("conferma", "Prodotto rimosso dal catalogo.");
+        return "redirect:/admin#catalogo";
+    }
+
+    @PostMapping("/ordini/{id}/stato")
+    public String stato(@PathVariable Long id, @RequestParam String stato, RedirectAttributes redirect) {
+        admin.statoOrdine(id, stato);
+        redirect.addFlashAttribute("conferma", "Stato ordine aggiornato.");
+        return "redirect:/admin#ordini";
+    }
+
+    @PostMapping("/partners")
+    public String partner(@RequestParam String nome, @RequestParam String descrizione,
+                          @RequestParam String fornitura, @RequestParam String sede, RedirectAttributes redirect) {
+        admin.aggiungiPartner(nome, descrizione, fornitura, sede);
+        redirect.addFlashAttribute("conferma", "Partner aggiunto.");
+        return "redirect:/admin#partners";
+    }
+
+    @PostMapping("/utenti/{id}")
+    public String utente(@PathVariable Long id, @RequestParam String nome, @RequestParam String cognome,
+                         @RequestParam String email, @RequestParam String telefono, RedirectAttributes redirect) {
+        utenti.modificaUtente(id, nome, cognome, email, telefono);
+        redirect.addFlashAttribute("conferma", "Utente aggiornato.");
+        return "redirect:/admin#utenti";
+    }
+
+    @PostMapping("/utenti/{id}/blocca")
+    public String blocca(@PathVariable Long id, RedirectAttributes redirect) {
+        utenti.bloccaUtente(id);
+        redirect.addFlashAttribute("conferma", "Utente bloccato.");
+        return "redirect:/admin#utenti";
+    }
+
+    @GetMapping("/eventi/{id}/modifica")
+    public String modificaEvento(@PathVariable Long id, Model model) {
+        model.addAttribute("evento", EventoForm.da(admin.getEvento(id)));
+        model.addAttribute("eventoId", id);
+        model.addAttribute("numeroOrganizzatori", admin.getEvento(id).getOrganizzatori().size());
+        model.addAttribute("partners", partners.getPartners());
+        return "admin-evento";
+    }
+
+    @PostMapping("/eventi/{id}/partecipa")
+    public String partecipa(@PathVariable Long id, RedirectAttributes redirect) {
+        admin.partecipaEvento(id);
+        redirect.addFlashAttribute("conferma", "Partecipazione come organizzatore confermata.");
+        return "redirect:/admin#calendario";
     }
 
     @GetMapping("/prodotti/nuovo")
@@ -76,16 +131,17 @@ public class AdminController {
     @GetMapping("/eventi/nuovo")
     public String nuovoEvento(Model model) {
         model.addAttribute("evento", EventoForm.vuoto());
+        model.addAttribute("numeroOrganizzatori", 1);
         model.addAttribute("partners", partners.getPartners());
         return "admin-evento";
     }
 
-    @PostMapping("/eventi")
-    public String creaEvento(@Valid @ModelAttribute("evento") EventoForm evento, BindingResult errori,
+    @PostMapping({"/eventi", "/eventi/{id}"})
+    public String creaEvento(@PathVariable(required = false) Long id, @Valid @ModelAttribute("evento") EventoForm evento, BindingResult errori,
                             Model model, RedirectAttributes redirect) {
         if (!errori.hasErrors()) {
             try {
-                admin.creaEvento(evento);
+                admin.salvaEvento(id, evento);
                 redirect.addFlashAttribute("conferma", "Evento pubblicato nel calendario.");
                 return "redirect:/admin";
             } catch (BusinessException ex) {
@@ -93,6 +149,8 @@ public class AdminController {
             }
         }
         model.addAttribute("partners", partners.getPartners());
+        model.addAttribute("eventoId", id);
+        model.addAttribute("numeroOrganizzatori", id == null ? 1 : admin.getEvento(id).getOrganizzatori().size());
         return "admin-evento";
     }
 
@@ -105,6 +163,12 @@ public class AdminController {
     @ExceptionHandler(BusinessException.class)
     public String prodottoNonTrovato(BusinessException ex, RedirectAttributes redirect) {
         redirect.addFlashAttribute("errore", ex.getMessage());
+        return "redirect:/admin";
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public String datiDuplicati(RedirectAttributes redirect) {
+        redirect.addFlashAttribute("errore", "Dati non salvati: verifica i valori univoci, come l'email.");
         return "redirect:/admin";
     }
 }

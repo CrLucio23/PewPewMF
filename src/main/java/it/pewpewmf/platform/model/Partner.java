@@ -27,6 +27,10 @@ public class Partner {
 
     private String categoriaPartner;
 
+    private String sedeLegale;
+    public String getSedeLegale() { return sedeLegale; }
+    public void setSedeLegale(String sedeLegale) { this.sedeLegale = sedeLegale; }
+
     public Partner() {
     }
 

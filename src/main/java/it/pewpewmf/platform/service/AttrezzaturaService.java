@@ -21,11 +21,11 @@ public class AttrezzaturaService {
     }
 
     public List<Attrezzatura> getCatalogo() {
-        return attrezzature.findAll();
+        return attrezzature.findAll().stream().filter(a -> !a.isArchiviato()).toList();
     }
 
     public Map<ZonaCorpo, List<Attrezzatura>> getAttrezzatureNoleggiabiliPerZona() {
-        List<Attrezzatura> disponibili = attrezzature.findByDisponibilitaNoleggioGreaterThan(0);
+        List<Attrezzatura> disponibili = attrezzature.findByDisponibilitaNoleggioGreaterThan(0).stream().filter(a -> !a.isArchiviato()).toList();
         Map<ZonaCorpo, List<Attrezzatura>> perZona = new EnumMap<>(ZonaCorpo.class);
         for (ZonaCorpo zona : ZonaCorpo.values()) {
             perZona.put(zona, disponibili.stream().filter(a -> a.getZonaCorpo() == zona).toList());
@@ -37,6 +37,7 @@ public class AttrezzaturaService {
                                         Boolean disponibileVendita, Boolean disponibileNoleggio) {
         String ricerca = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
         return attrezzature.findAll().stream()
+                .filter(a -> !a.isArchiviato())
                 .filter(a -> zona == null || a.getZonaCorpo() == zona)
                 .filter(a -> partnerId == null || a.getPartner() != null
                         && partnerId.equals(a.getPartner().getId()))
@@ -58,6 +59,7 @@ public class AttrezzaturaService {
             throw new BusinessException("Zona del corpo obbligatoria");
         }
         return attrezzature.findByZonaCorpo(zona).stream()
+                .filter(a -> !a.isArchiviato())
                 .map(a -> new AttrezzaturaSoldatoDTO(a.getId(), a.getNome(), a.getPrezzoAcquisto(),
                         a.getPrezzoNoleggioSessione(), a.getZonaCorpo(), a.getImmagineUrl(),
                         a.getPartner() == null ? null : a.getPartner().getNome()))

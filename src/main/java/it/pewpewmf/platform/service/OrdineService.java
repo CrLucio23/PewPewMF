@@ -38,6 +38,7 @@ public class OrdineService {
     public Ordine creaOrdine(HttpSession sessione) {
         Ordine ordine = new Ordine();
         ordine.setUtente(utenti.getUtenteCorrente());
+        ordine.setIndirizzoSpedizione(ordine.getUtente().getIndirizzoSpedizione());
         Object contenuto = sessione.getAttribute("carrello");
         if (!(contenuto instanceof Map<?, ?> carrello) || carrello.isEmpty()) {
             throw new BusinessException("Carrello vuoto");
@@ -54,10 +55,11 @@ public class OrdineService {
         for (var riga : righe.entrySet()) {
             Attrezzatura a = entityManager.find(Attrezzatura.class, riga.getKey(),
                     LockModeType.PESSIMISTIC_WRITE);
-            if (a == null) {
+            if (a == null || a.isArchiviato()) {
                 throw new BusinessException("Attrezzatura non trovata");
             }
             entityManager.refresh(a);
+            if (a.isArchiviato()) throw new BusinessException("Prodotto rimosso dal catalogo.");
             if (a.getDisponibilitaVendita() < riga.getValue()) {
                 throw new BusinessException("Disponibilità insufficiente per " + a.getNome());
             }

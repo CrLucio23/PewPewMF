@@ -78,6 +78,8 @@ public class PrenotazioneService {
         prenotazione.setConNoleggioAttrezzatura(conNoleggio);
         prenotazione.getAttrezzatureNoleggiate().addAll(selezionate);
         prenotazione.setTotalePagato(totale(sessione, selezionate));
+        prenotazione.setQuotaPagata(sessione.getPrezzoBaseSessione());
+        selezionate.forEach(a -> prenotazione.getPrezziNoleggio().put(a.getId() + " - " + a.getNome(), a.getPrezzoNoleggioSessione()));
         prenotazione.setStato(StatoPrenotazione.CONFERMATA);
         prenotazione.setDataCreazione(LocalDateTime.now());
         sessione.setPostiDisponibili(sessione.getPostiDisponibili() - 1);
@@ -139,12 +141,13 @@ public class PrenotazioneService {
             Attrezzatura a = blocca
                     ? entityManager.find(Attrezzatura.class, id, LockModeType.PESSIMISTIC_WRITE)
                     : entityManager.find(Attrezzatura.class, id);
-            if (a == null) {
+            if (a == null || a.isArchiviato()) {
                 throw new BusinessException("Attrezzatura non trovata");
             }
             if (blocca) {
                 entityManager.refresh(a);
             }
+            if (a.isArchiviato()) throw new BusinessException("Attrezzatura rimossa dal catalogo.");
             if (a.getDisponibilitaNoleggio() <= 0) {
                 throw new BusinessException("Noleggio esaurito per " + a.getNome());
             }

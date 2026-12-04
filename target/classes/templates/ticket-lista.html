@@ -39,6 +39,7 @@
             <h3><a th:href="@{/ticket/{id}(id=${ticket.id})}" th:text="${ticket.oggetto}"></a></h3>
             <p th:text="${ticket.codiceTicket}"></p>
             <p><span th:text="${ticket.categoria}"></span> · Priorità <span th:text="${ticket.priorita}"></span></p>
+            <p>Creato il <time th:datetime="${ticket.dataApertura}" th:text="${#temporals.format(ticket.dataApertura,'dd/MM/yyyy HH:mm')}"></time></p>
             <p>Aggiornato il <time th:datetime="${ticket.ultimoAggiornamento}" th:text="${#temporals.format(ticket.ultimoAggiornamento,'dd/MM/yyyy HH:mm')}"></time></p>
             <a class="detail-link" th:href="@{/ticket/{id}(id=${ticket.id})}">Apri conversazione</a>
         </article>

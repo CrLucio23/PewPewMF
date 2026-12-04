@@ -15,16 +15,19 @@ public record ProdottoForm(
         @NotNull @Min(0) Integer disponibilitaNoleggio,
         @NotNull ZonaCorpo zonaCorpo,
         @Size(max = 255) String categoria,
-        @Positive Long partnerId) {
+        @Positive Long partnerId,
+        @Size(max = 255) String taglia,
+        @Size(max = 255) String materiale,
+        @Size(max = 255) String compatibilita) {
 
     public static ProdottoForm vuoto() {
-        return new ProdottoForm("", "", "", BigDecimal.ZERO, BigDecimal.ZERO, 0, 0, null, "", null);
+        return new ProdottoForm("", "", "", BigDecimal.ZERO, BigDecimal.ZERO, 0, 0, null, "", null, "", "", "");
     }
 
     public static ProdottoForm da(Attrezzatura a) {
         return new ProdottoForm(a.getNome(), a.getCodiceSku(), a.getDescrizione(),
                 a.getPrezzoAcquisto(), a.getPrezzoNoleggioSessione(), a.getDisponibilitaVendita(),
                 a.getDisponibilitaNoleggio(), a.getZonaCorpo(), a.getCategoria(),
-                a.getPartner() == null ? null : a.getPartner().getId());
+                a.getPartner() == null ? null : a.getPartner().getId(), a.getTaglia(), a.getMateriale(), a.getCompatibilita());
     }
 }
