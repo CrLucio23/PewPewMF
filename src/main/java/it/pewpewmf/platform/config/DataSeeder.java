@@ -50,11 +50,13 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         aggiornaImmaginiCatalogo();
         if (utenti.count() != 0) {
+            creaAdminSeAssente();
             return;
         }
         LocalDateTime ora = LocalDateTime.now();
         creaUtente("operator", "Marco", "Rossi", RuoloUtente.CLIENTE, ora);
         creaUtente("support", "Giulia", "Bianchi", RuoloUtente.SUPPORTO, ora);
+        creaAdminSeAssente();
 
         Partner krytac = creaPartner("Krytac Tactical Italy", "Produttore Repliche",
                 "Repliche elettriche e accessori per il softair tattico.");
@@ -117,9 +119,15 @@ public class DataSeeder implements CommandLineRunner {
     private void aggiornaImmaginiCatalogo() {
         for (Attrezzatura articolo : attrezzature.findAll()) {
             String immagineUrl = IMMAGINI_CATALOGO.get(articolo.getCodiceSku());
-            if (immagineUrl != null && !immagineUrl.equals(articolo.getImmagineUrl())) {
+            if (immagineUrl != null && (articolo.getImmagineUrl() == null || articolo.getImmagineUrl().isBlank())) {
                 articolo.setImmagineUrl(immagineUrl);
             }
+        }
+    }
+
+    private void creaAdminSeAssente() {
+        if (!utenti.existsByUsername("admin") && !utenti.existsByEmail("admin@pewpewmf.example")) {
+            creaUtente("admin", "Amministratore", "PEWPEW MF", RuoloUtente.ADMIN, LocalDateTime.now());
         }
     }
 

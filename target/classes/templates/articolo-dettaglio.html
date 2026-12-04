@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,7 +37,8 @@
                 <h2>Acquisto</h2>
                 <p class="purchase-price" th:text="${#numbers.formatDecimal(articolo.prezzoAcquisto,1,'POINT',2,'COMMA') + ' €'}"></p>
                 <p th:text="${articolo.disponibilitaVendita > 0 ? 'Disponibili: ' + articolo.disponibilitaVendita : 'Articolo esaurito per l’acquisto'}"></p>
-                <form class="purchase-form" method="post" th:action="@{/carrello/aggiungi}">
+                <a sec:authorize="hasRole('ADMIN')" class="primary-button" th:href="@{/admin/prodotti/{id}/modifica(id=${articolo.id})}">Modifica prodotto</a>
+                <form sec:authorize="!hasRole('ADMIN')" class="purchase-form" method="post" th:action="@{/carrello/aggiungi}">
                     <input type="hidden" name="attrezzaturaId" th:value="${articolo.id}">
                     <div>
                         <label for="purchase-quantity">Quantità</label>
@@ -52,7 +53,7 @@
                 <h2>Noleggio in sessione</h2>
                 <p><strong th:text="${#numbers.formatDecimal(articolo.prezzoNoleggioSessione,1,'POINT',2,'COMMA') + ' €'}"></strong> / sessione</p>
                 <p th:text="${articolo.disponibilitaNoleggio > 0 ? 'Disponibili per noleggio: ' + articolo.disponibilitaNoleggio : 'Attualmente non disponibile per noleggio'}"></p>
-                <a class="detail-link" th:href="@{/prenotazioni}">Vuoi solo noleggiarlo per una partita? Prenota una sessione con noleggio</a>
+                <a sec:authorize="!hasRole('ADMIN')" class="detail-link" th:href="@{/prenotazioni}">Vuoi solo noleggiarlo per una partita? Prenota una sessione con noleggio</a>
             </div>
             <aside class="associated-partner" aria-labelledby="associated-title">
                 <h2 id="associated-title">Partner Associato</h2>

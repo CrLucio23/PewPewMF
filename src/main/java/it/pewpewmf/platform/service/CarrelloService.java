@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -41,11 +42,13 @@ public class CarrelloService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("!hasRole('ADMIN')")
     public void aggiungi(HttpSession sessione, Long id, int quantita) {
         if (id == null || id <= 0 || quantita <= 0) {
             throw new BusinessException("Articolo o quantità non validi");
         }
         Attrezzatura articolo = attrezzature.getAttrezzatura(id);
+        if (articolo.isArchiviato()) throw new BusinessException("Prodotto rimosso dal catalogo.");
         synchronized (sessione) {
             Map<Long, Integer> contenuto = contenuto(sessione);
             long nuovaQuantita = (long) contenuto.getOrDefault(id, 0) + quantita;

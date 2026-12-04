@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin :: head(${prodottoId == null ? 'Aggiungi prodotto' : 'Modifica prodotto'})}"></head>
+<body>
+<a class="skip-link" href="#main-content">Vai al contenuto</a>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<main id="main-content" class="discovery-shell admin-shell">
+    <a class="detail-link" th:href="@{/admin}">Torna all’area admin</a>
+    <header class="admin-heading"><div><h1 th:text="${prodottoId == null ? 'Aggiungi prodotto' : 'Modifica prodotto'}"></h1><p>Prezzi, disponibilità e foto visibili nel catalogo.</p></div></header>
+    <form class="admin-form" method="post" enctype="multipart/form-data" th:object="${prodotto}"
+          th:action="@{${prodottoId == null ? '/admin/prodotti' : '/admin/prodotti/' + prodottoId}}">
+        <div class="feedback-error" role="alert" th:if="${#fields.hasAnyErrors()}"><p>Controlla i campi indicati. Se avevi scelto una nuova foto, selezionala di nuovo.</p><ul><li th:each="errore : ${#fields.allErrors()}" th:text="${errore}"></li></ul></div>
+        <fieldset><legend>Dati prodotto</legend><div class="admin-fields">
+            <div><label for="nome">Nome</label><input id="nome" th:field="*{nome}" maxlength="255" required></div>
+            <div><label for="sku">Codice SKU univoco</label><input id="sku" th:field="*{codiceSku}" maxlength="255" required></div>
+            <div><label for="zona">Zona corpo</label><select id="zona" th:field="*{zonaCorpo}" required><option value="">Seleziona zona</option><option th:each="zona : ${zone}" th:value="${zona}" th:text="${zona}"></option></select></div>
+            <div><label for="categoria">Categoria</label><input id="categoria" th:field="*{categoria}" maxlength="255"></div>
+            <div class="admin-field-wide"><label for="descrizione">Descrizione</label><textarea id="descrizione" th:field="*{descrizione}" rows="4" maxlength="10000"></textarea></div>
+            <div class="admin-field-wide"><label for="partner">Partner</label><select id="partner" th:field="*{partnerId}"><option value="">Nessun partner</option><option th:each="partner : ${partners}" th:value="${partner.id}" th:text="${partner.nome}"></option></select></div>
+        </div></fieldset>
+        <fieldset><legend>Prezzi e disponibilità</legend><div class="admin-fields">
+            <div><label for="acquisto">Prezzo acquisto (€)</label><input id="acquisto" type="number" min="0" max="99999999.99" step="0.01" th:field="*{prezzoAcquisto}" required></div>
+            <div><label for="noleggio">Noleggio per sessione (€)</label><input id="noleggio" type="number" min="0" max="99999999.99" step="0.01" th:field="*{prezzoNoleggioSessione}" required></div>
+            <div><label for="vendita">Quantità in vendita</label><input id="vendita" type="number" min="0" step="1" th:field="*{disponibilitaVendita}" required></div>
+            <div><label for="disponibilita">Quantità per noleggio</label><input id="disponibilita" type="number" min="0" step="1" th:field="*{disponibilitaNoleggio}" required></div>
+        </div></fieldset>
+        <fieldset id="specifiche"><legend>Specifiche della categoria</legend>
+            <div data-zone="TESTA BUSTO GAMBE"><label for="taglia">Taglia / misura</label><input id="taglia" th:field="*{taglia}" maxlength="255"></div>
+            <div data-zone="TESTA BUSTO GAMBE ACCESSORI"><label for="materiale">Materiale</label><input id="materiale" th:field="*{materiale}" maxlength="255"></div>
+            <div data-zone="ARMI ACCESSORI"><label for="compatibilita">Modello / compatibilità</label><input id="compatibilita" th:field="*{compatibilita}" maxlength="255"></div>
+        </fieldset>
+        <fieldset><legend>Foto prodotto</legend>
+            <img class="admin-photo" th:if="${!#strings.isEmpty(fotoAttuale)}" th:src="${fotoAttuale}" alt="Foto attuale del prodotto" width="160" height="160">
+            <label for="foto" th:text="${prodottoId == null ? 'Carica foto' : 'Sostituisci foto (facoltativo)'}"></label>
+            <input id="foto" type="file" name="foto" accept="image/jpeg,image/png" th:required="${prodottoId == null}" aria-describedby="foto-help">
+            <p id="foto-help">JPEG o PNG, massimo 5 MB e 16 megapixel. In modifica, lascia vuoto per mantenere la foto attuale.</p>
+        </fieldset>
+        <div class="admin-actions"><button class="primary-button" type="submit">Salva prodotto</button><a class="outline-button" th:href="@{/admin}">Annulla</a></div>
+    </form>
+</main>
+<script th:replace="~{catalogo :: pageScripts}"></script>
+<script>
+(() => {
+    const zona = document.getElementById('zona');
+    const aggiorna = () => document.querySelectorAll('[data-zone]').forEach(campo => {
+        campo.hidden = !campo.dataset.zone.split(' ').includes(zona.value);
+    });
+    zona.addEventListener('change', aggiorna);
+    aggiorna();
+})();
+</script>
+</body>
+</html>
