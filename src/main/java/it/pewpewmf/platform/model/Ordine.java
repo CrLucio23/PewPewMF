@@ -35,6 +35,13 @@ public class Ordine {
 
     private String statoOrdine;
 
+    private String indirizzoSpedizione;
+    private String metodoPagamento;
+    public String getIndirizzoSpedizione() { return indirizzoSpedizione; }
+    public void setIndirizzoSpedizione(String valore) { indirizzoSpedizione = valore; }
+    public String getMetodoPagamento() { return metodoPagamento; }
+    public void setMetodoPagamento(String valore) { metodoPagamento = valore; }
+
     @OneToMany(mappedBy = "ordine", cascade = CascadeType.ALL)
     private List<DettaglioOrdine> dettagli = new ArrayList<>();
 

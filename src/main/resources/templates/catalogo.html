@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -79,7 +79,8 @@
             <p class="stock-status" th:text="${articolo.disponibilitaNoleggio > 0 ? 'Disponibile per noleggio' : 'Noleggio esaurito'}"></p>
             <div class="card-actions">
                 <a class="outline-button" th:href="@{/catalogo/articolo/{id}(id=${articolo.id})}">Dettaglio</a>
-                <form method="post" th:action="@{/carrello/aggiungi}">
+                <a sec:authorize="hasRole('ADMIN')" class="primary-button" th:href="@{/admin/prodotti/{id}/modifica(id=${articolo.id})}">Modifica prodotto</a>
+                <form sec:authorize="!hasRole('ADMIN')" method="post" th:action="@{/carrello/aggiungi}">
                     <input type="hidden" name="attrezzaturaId" th:value="${articolo.id}">
                     <input type="hidden" name="quantita" value="1">
                     <button type="submit" class="primary-button" th:disabled="${articolo.disponibilitaVendita <= 0}">Aggiungi al Carrello</button>

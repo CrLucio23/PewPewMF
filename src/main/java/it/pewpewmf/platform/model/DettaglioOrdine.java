@@ -28,6 +28,8 @@ public class DettaglioOrdine {
 
     private BigDecimal prezzoUnitario;
 
+    public BigDecimal getSubtotale() { return prezzoUnitario.multiply(BigDecimal.valueOf(quantita)); }
+
     public DettaglioOrdine() {
     }
 

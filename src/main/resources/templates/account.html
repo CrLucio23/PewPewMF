@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Il tuo account | PEWPEW MF</title>
@@ -13,19 +13,27 @@
 <body>
 <a class="skip-link" href="#main-content">Vai al contenuto</a>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
-<main id="main-content" class="discovery-shell">
+<main id="main-content" class="discovery-shell panel-shell">
     <header class="discovery-heading account-heading"><div><h1>Il tuo account</h1><p>Benvenuto, <strong th:text="${utente.username}"></strong>.</p></div>
         <form method="post" th:action="@{/logout}"><button class="outline-button" type="submit">Esci</button></form></header>
     <p th:if="${param.ordineSuccess != null}" class="feedback-success" role="status">Ordine confermato. Il carrello è stato svuotato.</p>
     <p th:if="${param.prenotazioneSuccess != null}" class="feedback-success" role="status">Prenotazione confermata.</p>
     <p th:if="${conferma != null}" th:text="${conferma}" class="feedback-success" role="status"></p>
     <p th:if="${errore != null}" th:text="${errore}" class="feedback-error" role="alert"></p>
-    <section class="profile-panel" aria-labelledby="profile-title">
-        <h2 id="profile-title">Profilo operatore</h2>
-        <dl class="profile-data"><div><dt>Nome</dt><dd th:text="${utente.nome ?: '—'}"></dd></div><div><dt>Cognome</dt><dd th:text="${utente.cognome ?: '—'}"></dd></div><div><dt>Email</dt><dd th:text="${utente.email}"></dd></div><div><dt>Ruolo</dt><dd th:text="${utente.ruolo}"></dd></div></dl>
+    <div class="panel-layout">
+    <aside><nav class="panel-nav account-tabs" aria-label="Sezioni account">
+    <a id="tab-panoramica" href="#panoramica">Panoramica</a><a id="tab-profilo" href="#profilo">Profilo</a><a id="tab-indirizzi" href="#indirizzi">Indirizzi</a><a id="tab-ordini" href="#ordini">Acquisti</a><a id="tab-prenotazioni" href="#prenotazioni">Eventi</a><a id="tab-tickets" href="#tickets">Assistenza</a>
+    </nav><a sec:authorize="hasAnyRole('ADMIN','SUPPORTO','ORGANIZZATORE')" class="outline-button" th:href="@{/admin}">Pannelli del mio ruolo</a></aside>
+    <div class="panel-content">
+    <section id="panoramica" class="profile-panel"><h2>Panoramica</h2><p>Benvenuto, <strong th:text="${utente.nome ?: utente.username}"></strong>. Il tuo ruolo attivo è <strong th:text="${utente.ruolo}"></strong>.</p><p>Nella barra laterale trovi i moduli disponibili nella tua area personale.</p></section>
+    <section id="profilo" class="account-section"><h2>Profilo</h2>
+    <form class="admin-form" method="post" th:action="@{/account/profilo}"><label for="nome">Nome</label><input id="nome" name="nome" th:value="${utente.nome}" maxlength="100" required><label for="cognome">Cognome</label><input id="cognome" name="cognome" th:value="${utente.cognome}" maxlength="100" required><label for="email">Email</label><input id="email" name="email" type="email" th:value="${utente.email}" maxlength="255" required><label for="telefono">Telefono</label><input id="telefono" name="telefono" type="tel" th:value="${utente.telefono}" maxlength="30"><button class="primary-button">Salva anagrafica</button></form>
+    <h3>Cambia password</h3><form class="admin-form" method="post" th:action="@{/account/password}"><label for="attuale">Password attuale</label><input id="attuale" name="attuale" type="password" autocomplete="current-password" required><label for="nuova">Nuova password (da 8 a 72 caratteri)</label><input id="nuova" name="nuova" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button class="outline-button">Aggiorna password</button></form>
+    <h3>Cancella il tuo profilo</h3><p>Il profilo verrà bloccato e la sessione terminerà. Il codice di conferma simulato scade dopo cinque minuti.</p>
+    <form method="post" th:action="@{/account/cancellazione/codice}"><button class="outline-button">CANCELLA IL TUO PROFILO</button></form>
+    <form th:if="${session.codiceCancellazione != null}" class="admin-form" method="post" th:action="@{/account/cancellazione}" onsubmit="return confirm('Confermi la cancellazione del profilo?')"><p>Codice simulato: <strong id="codice-simulato" th:text="${session.codiceCancellazione}"></strong></p><label for="codice">Conferma il codice a sei cifre</label><input id="codice" name="codice" pattern="[0-9]{6}" inputmode="numeric" maxlength="6" required><button class="primary-button">Conferma cancellazione</button></form>
     </section>
-    <nav class="account-tabs" aria-label="Sezioni account"><a id="tab-ordini" href="#ordini">I Miei Ordini</a><a id="tab-prenotazioni" href="#prenotazioni">Le Mie Prenotazioni</a><a id="tab-tickets" href="#tickets">I Miei Ticket di Supporto</a></nav>
-    <section id="ordini" class="account-section" aria-labelledby="orders-title">
+    <section id="indirizzi" class="account-section"><h2>Indirizzo di spedizione</h2><form class="admin-form" method="post" th:action="@{/account/indirizzo}"><label for="indirizzo">Via, numero civico, CAP, città e paese</label><textarea id="indirizzo" name="indirizzo" th:text="${utente.indirizzoSpedizione}" maxlength="255" required></textarea><button class="primary-button">Salva indirizzo</button></form></section>    <section id="ordini" class="account-section" aria-labelledby="orders-title">
         <h2 id="orders-title">I Miei Ordini</h2>
         <p class="empty-results" th:if="${#lists.isEmpty(ordini)}">Non hai ancora effettuato ordini.</p>
         <article class="history-card" th:each="ordine : ${ordini}">
@@ -44,7 +52,9 @@
             <p><time th:datetime="${prenotazione.sessioneGioco.dataOraInizio}" th:text="${#temporals.format(prenotazione.sessioneGioco.dataOraInizio,'dd/MM/yyyy HH:mm')}"></time> · <span th:text="${prenotazione.sessioneGioco.campo}"></span></p>
             <p th:text="${prenotazione.stato}"></p>
             <p th:text="${prenotazione.conNoleggioAttrezzatura ? 'Con noleggio attrezzatura' : 'Con attrezzatura propria, senza noleggio'}"></p>
-            <ul th:if="${prenotazione.conNoleggioAttrezzatura}"><li th:each="articolo : ${prenotazione.attrezzatureNoleggiate}" th:text="${articolo.nome}"></li></ul>
+            <p th:if="${prenotazione.quotaPagata != null}" th:text="${'Quota partecipativa: ' + prenotazione.quotaPagata + ' €'}"></p>
+<ul><li th:each="riga : ${prenotazione.prezziNoleggio}" th:text="${riga.key + ': ' + riga.value + ' €'}"></li></ul>
+<p th:if="${prenotazione.quotaPagata == null}">Il dettaglio dei prezzi non è disponibile per questa prenotazione storica.</p>
             <p class="history-total">Totale <strong th:text="${#numbers.formatDecimal(prenotazione.totalePagato,1,'POINT',2,'COMMA') + ' €'}"></strong></p>
             <form th:if="${prenotazione.stato.name() == 'CONFERMATA'}" method="post" th:action="@{/account/prenotazioni/{id}/annulla(id=${prenotazione.id})}"><button type="submit" class="outline-button">Annulla prenotazione</button></form>
         </article>
@@ -53,39 +63,6 @@
         <div class="section-heading"><h2 id="tickets-title">I Miei Ticket di Supporto</h2><a class="primary-button" th:href="@{/ticket#nuovo}">Apri Nuovo Ticket</a></div>
         <div th:replace="~{ticket-lista :: elenco(${tickets})}"></div>
     </section>
-</main>
+</div></div></main>
 <script th:replace="~{catalogo :: pageScripts}"></script>
-<script>
-    (() => {
-        const nav = document.querySelector('.account-tabs');
-        const tabs = Array.from(nav.querySelectorAll('a'));
-        const panels = tabs.map(tab => document.querySelector(tab.hash));
-        nav.setAttribute('role', 'tablist');
-        tabs.forEach((tab, index) => {
-            tab.setAttribute('role', 'tab');
-            tab.setAttribute('aria-controls', panels[index].id);
-            panels[index].setAttribute('role', 'tabpanel');
-            panels[index].setAttribute('aria-labelledby', tab.id);
-            panels[index].tabIndex = 0;
-            tab.addEventListener('keydown', event => {
-                let next;
-                if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-                if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
-                if (event.key === 'Home') next = 0;
-                if (event.key === 'End') next = tabs.length - 1;
-                if (next !== undefined) { event.preventDefault(); tabs[next].click(); tabs[next].focus(); }
-            });
-        });
-        function activate() {
-            const active = Math.max(0, tabs.findIndex(tab => tab.hash === location.hash));
-            tabs.forEach((tab, index) => {
-                tab.setAttribute('aria-selected', String(index === active));
-                tab.tabIndex = index === active ? 0 : -1;
-                panels[index].hidden = index !== active;
-            });
-        }
-        window.addEventListener('hashchange', activate);
-        activate();
-    })();
-</script>
-</body></html>
+<script th:src="@{/js/account-panels.js}"></script></body></html>
