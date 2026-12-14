@@ -374,6 +374,10 @@ body.is-background .radar::after, body.is-background .operational i { animation-
 .tactical-table th, .tactical-table td { padding: 20px 16px; border-bottom: 1px solid rgb(238 217 179 / .1); vertical-align: middle; }
 .tactical-table th { text-align: left; font-size: 14px; }
 .tactical-table .money { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--color-gold-orange); }
+.cart-quantity-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cart-quantity-form input[type="number"] { width: 90px; min-height: 44px; padding: 8px; color: var(--color-cream-text); background: var(--color-black-outline); border: 1px solid var(--color-military-green); }
+.cart-quantity-form input:focus-visible { outline: 2px solid var(--color-gold-orange); outline-offset: 2px; }
+.cart-quantity-form small { flex-basis: 100%; }
 .commerce-layout .booking-summary > p { margin-top: 20px; }
 .account-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .profile-panel, .history-card, .support-form-panel { padding: 28px; background: rgb(238 217 179 / .025); border: 1px solid rgb(238 217 179 / .12); min-width: 0; }

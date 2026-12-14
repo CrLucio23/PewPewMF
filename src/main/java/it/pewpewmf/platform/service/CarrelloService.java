@@ -60,6 +60,27 @@ public class CarrelloService {
         }
     }
 
+    @Transactional(readOnly = true)
+    @PreAuthorize("!hasRole('ADMIN')")
+    public void aggiornaQuantita(HttpSession sessione, Long id, int quantita) {
+        if (id == null || id <= 0 || quantita <= 0) {
+            throw new BusinessException("Articolo o quantità non validi");
+        }
+        Attrezzatura articolo = attrezzature.getAttrezzatura(id);
+        if (articolo.isArchiviato()) throw new BusinessException("Prodotto rimosso dal catalogo.");
+        synchronized (sessione) {
+            Map<Long, Integer> contenuto = contenuto(sessione);
+            if (!contenuto.containsKey(id)) {
+                throw new BusinessException("Articolo non presente nel carrello");
+            }
+            if (quantita > articolo.getDisponibilitaVendita()) {
+                throw new BusinessException("Disponibilità insufficiente per " + articolo.getNome());
+            }
+            contenuto.put(id, quantita);
+            sessione.setAttribute("carrello", contenuto);
+        }
+    }
+
     public void rimuovi(HttpSession sessione, Long id) {
         synchronized (sessione) {
             Map<Long, Integer> contenuto = contenuto(sessione);

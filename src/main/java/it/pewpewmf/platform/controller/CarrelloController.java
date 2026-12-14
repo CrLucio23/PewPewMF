@@ -39,6 +39,18 @@ public class CarrelloController {
         return "redirect:/carrello";
     }
 
+    @PostMapping("/carrello/aggiorna")
+    public String aggiorna(@RequestParam Long attrezzaturaId, @RequestParam int quantita,
+                          HttpSession sessione, RedirectAttributes redirect) {
+        try {
+            carrello.aggiornaQuantita(sessione, attrezzaturaId, quantita);
+            redirect.addFlashAttribute("conferma", "Quantità aggiornata");
+        } catch (BusinessException ex) {
+            redirect.addFlashAttribute("errore", ex.getMessage());
+        }
+        return "redirect:/carrello";
+    }
+
     @PostMapping("/carrello/rimuovi")
     public String rimuovi(@RequestParam Long attrezzaturaId, HttpSession sessione) {
         carrello.rimuovi(sessione, attrezzaturaId);
