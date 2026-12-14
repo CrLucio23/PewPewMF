@@ -39,6 +39,9 @@ public class OrdineService {
         Ordine ordine = new Ordine();
         ordine.setUtente(utenti.getUtenteCorrente());
         ordine.setIndirizzoSpedizione(ordine.getUtente().getIndirizzoSpedizione());
+        if (ordine.getIndirizzoSpedizione() == null || ordine.getIndirizzoSpedizione().isBlank()) {
+            throw new BusinessException("Inserisci un indirizzo di spedizione nel tuo account prima di confermare l'ordine.");
+        }
         Object contenuto = sessione.getAttribute("carrello");
         if (!(contenuto instanceof Map<?, ?> carrello) || carrello.isEmpty()) {
             throw new BusinessException("Carrello vuoto");
