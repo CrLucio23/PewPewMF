@@ -31,7 +31,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/prodotti/**", "/admin/ordini/**").hasAnyRole("ADMIN", "SUPPORTO")
                         .requestMatchers("/admin/eventi/**").hasAnyRole("ADMIN", "ORGANIZZATORE")
                         .requestMatchers("/admin", "/admin/**").hasAnyRole("ADMIN", "SUPPORTO", "ORGANIZZATORE")
-                        .requestMatchers("/carrello", "/carrello/aggiungi", "/carrello/rimuovi")
+                        .requestMatchers("/carrello", "/carrello/aggiungi", "/carrello/aggiorna", "/carrello/rimuovi")
                                 .access(new WebExpressionAuthorizationManager("!hasRole('ADMIN')"))
                         .requestMatchers("/carrello/**", "/prenotazioni/**")
                                 .access(new WebExpressionAuthorizationManager("isAuthenticated() and !hasRole('ADMIN')"))
