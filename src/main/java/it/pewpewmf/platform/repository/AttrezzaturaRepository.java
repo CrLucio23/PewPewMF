@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AttrezzaturaRepository extends JpaRepository<Attrezzatura, Long> {
+    boolean existsByCodiceSkuAndIdNot(String codiceSku, Long id);
 
     List<Attrezzatura> findByZonaCorpo(ZonaCorpo zonaCorpo);
 

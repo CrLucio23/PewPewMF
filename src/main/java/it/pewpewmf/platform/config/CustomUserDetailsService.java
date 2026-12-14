@@ -23,6 +23,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Utente non trovato"));
         return User.withUsername(utente.getUsername())
                 .password(utente.getPassword())
+                .disabled(utente.isBloccato())
                 .authorities("ROLE_" + utente.getRuolo().name())
                 .build();
     }

@@ -59,6 +59,15 @@ public class Prenotazione {
 
     private LocalDateTime dataCreazione;
 
+    private BigDecimal quotaPagata;
+    @jakarta.persistence.ElementCollection
+    @jakarta.persistence.MapKeyColumn(name = "articolo", length = 300)
+    @Column(name = "prezzo")
+    private java.util.Map<String, BigDecimal> prezziNoleggio = new java.util.LinkedHashMap<>();
+    public BigDecimal getQuotaPagata() { return quotaPagata; }
+    public void setQuotaPagata(BigDecimal valore) { quotaPagata = valore; }
+    public java.util.Map<String, BigDecimal> getPrezziNoleggio() { return prezziNoleggio; }
+
     public Prenotazione() {
     }
 

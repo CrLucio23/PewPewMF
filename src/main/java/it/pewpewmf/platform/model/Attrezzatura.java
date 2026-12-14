@@ -55,7 +55,22 @@ public class Attrezzatura {
 
     private String categoria;
 
+    private String taglia;
+    private String materiale;
+    private String compatibilita;
+    public String getTaglia() { return taglia; }
+    public void setTaglia(String valore) { taglia = valore; }
+    public String getMateriale() { return materiale; }
+    public void setMateriale(String valore) { materiale = valore; }
+    public String getCompatibilita() { return compatibilita; }
+    public void setCompatibilita(String valore) { compatibilita = valore; }
+
     private String immagineUrl;
+
+    @Column(columnDefinition = "boolean default false")
+    private boolean archiviato;
+    public boolean isArchiviato() { return archiviato; }
+    public void setArchiviato(boolean valore) { archiviato = valore; }
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "partner_id")

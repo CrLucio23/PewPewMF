@@ -7,6 +7,7 @@ import it.pewpewmf.platform.repository.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -14,6 +15,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
+    private static final Map<String, String> IMMAGINI_CATALOGO = Map.of(
+            "TESTA-001", "/img/fast.jpg",
+            "TESTA-002", "/img/mesh.jpg",
+            "BUSTO-001", "/img/Jpc.jpg",
+            "BUSTO-002", "/img/chest.jpg",
+            "ARMI-001", "/img/m4.jpg",
+            "ARMI-002", "/img/glock.jpg",
+            "GAMBE-001", "/img/pantaloni.jpg",
+            "GAMBE-002", "/img/Anfibi.jpg",
+            "ACCESSORI-001", "/img/radio.jpg",
+            "ACCESSORI-002", "/img/ottica.jpg");
+
     private final UtenteRepository utenti;
     private final PartnerRepository partners;
     private final AttrezzaturaRepository attrezzature;
@@ -35,12 +48,15 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        aggiornaImmaginiCatalogo();
         if (utenti.count() != 0) {
+            creaAdminSeAssente();
             return;
         }
         LocalDateTime ora = LocalDateTime.now();
         creaUtente("operator", "Marco", "Rossi", RuoloUtente.CLIENTE, ora);
         creaUtente("support", "Giulia", "Bianchi", RuoloUtente.SUPPORTO, ora);
+        creaAdminSeAssente();
 
         Partner krytac = creaPartner("Krytac Tactical Italy", "Produttore Repliche",
                 "Repliche elettriche e accessori per il softair tattico.");
@@ -100,6 +116,21 @@ public class DataSeeder implements CommandLineRunner {
                 ora.plusDays(7).withHour(10).withMinute(0), 2, "20.00", 12, null);
     }
 
+    private void aggiornaImmaginiCatalogo() {
+        for (Attrezzatura articolo : attrezzature.findAll()) {
+            String immagineUrl = IMMAGINI_CATALOGO.get(articolo.getCodiceSku());
+            if (immagineUrl != null && (articolo.getImmagineUrl() == null || articolo.getImmagineUrl().isBlank())) {
+                articolo.setImmagineUrl(immagineUrl);
+            }
+        }
+    }
+
+    private void creaAdminSeAssente() {
+        if (!utenti.existsByUsername("admin") && !utenti.existsByEmail("admin@pewpewmf.example")) {
+            creaUtente("admin", "Amministratore", "PEWPEW MF", RuoloUtente.ADMIN, LocalDateTime.now());
+        }
+    }
+
     private void creaUtente(String username, String nome, String cognome, RuoloUtente ruolo,
                              LocalDateTime ora) {
         Utente utente = new Utente();
@@ -127,6 +158,7 @@ public class DataSeeder implements CommandLineRunner {
         Attrezzatura a = new Attrezzatura();
         a.setNome(nome);
         a.setCodiceSku(sku);
+        a.setImmagineUrl(IMMAGINI_CATALOGO.get(sku));
         a.setZonaCorpo(zona);
         a.setCategoria(categoria);
         a.setDescrizione(descrizione);

@@ -39,6 +39,19 @@ public class Utente {
 
     private LocalDateTime dataRegistrazione;
 
+    private String telefono;
+    private String indirizzoSpedizione;
+    @Column(columnDefinition = "varchar(255) default 'attivo'")
+    private String status = "attivo";
+
+    public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
+    public String getIndirizzoSpedizione() { return indirizzoSpedizione; }
+    public void setIndirizzoSpedizione(String indirizzo) { this.indirizzoSpedizione = indirizzo; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public boolean isBloccato() { return "bloccato".equals(status); }
+
     public Utente() {
     }
 
