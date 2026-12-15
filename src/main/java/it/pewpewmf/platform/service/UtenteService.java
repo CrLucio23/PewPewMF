@@ -135,5 +135,17 @@ public class UtenteService {
 
     @Transactional
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public void cambiaRuolo(Long id, String ruolo) {
+        RuoloUtente nuovoRuolo;
+        try {
+            nuovoRuolo = RuoloUtente.valueOf(ruolo == null ? "" : ruolo);
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessException("Ruolo non valido.");
+        }
+        utenteGestibile(id).setRuolo(nuovoRuolo);
+    }
+
+    @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     public void bloccaUtente(Long id) { utenteGestibile(id).setStatus("bloccato"); }
 }

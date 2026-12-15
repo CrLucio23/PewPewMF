@@ -73,6 +73,13 @@ public class AdminController {
         return "redirect:/admin#utenti";
     }
 
+    @PostMapping("/utenti/{id}/ruolo")
+    public String ruolo(@PathVariable Long id, @RequestParam String ruolo, RedirectAttributes redirect) {
+        utenti.cambiaRuolo(id, ruolo);
+        redirect.addFlashAttribute("conferma", "Ruolo utente aggiornato.");
+        return "redirect:/admin#utenti";
+    }
+
     @GetMapping("/eventi/{id}/modifica")
     public String modificaEvento(@PathVariable Long id, Model model) {
         model.addAttribute("evento", EventoForm.da(admin.getEvento(id)));
@@ -143,7 +150,7 @@ public class AdminController {
             try {
                 admin.salvaEvento(id, evento);
                 redirect.addFlashAttribute("conferma", "Evento pubblicato nel calendario.");
-                return "redirect:/admin";
+                return "redirect:/admin#eventi";
             } catch (BusinessException ex) {
                 errori.reject("evento", ex.getMessage());
             }

@@ -12,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@PreAuthorize("hasRole('CLIENTE')")
 public class CarrelloService {
     private final AttrezzaturaService attrezzature;
     private final OrdineService ordini;
@@ -42,7 +43,7 @@ public class CarrelloService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("!hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CLIENTE')")
     public void aggiungi(HttpSession sessione, Long id, int quantita) {
         if (id == null || id <= 0 || quantita <= 0) {
             throw new BusinessException("Articolo o quantità non validi");
@@ -61,7 +62,7 @@ public class CarrelloService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("!hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CLIENTE')")
     public void aggiornaQuantita(HttpSession sessione, Long id, int quantita) {
         if (id == null || id <= 0 || quantita <= 0) {
             throw new BusinessException("Articolo o quantità non validi");

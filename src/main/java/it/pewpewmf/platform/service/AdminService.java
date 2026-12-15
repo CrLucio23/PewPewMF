@@ -158,7 +158,10 @@ public class AdminService {
             dati.put("eventi", eventi.findAll());
             dati.put("calendario", calendario());
         }
-        if (ruolo == it.pewpewmf.platform.model.enums.RuoloUtente.ADMIN) dati.put("utenti", utenti.getUtentiAttivi());
+        if (ruolo == it.pewpewmf.platform.model.enums.RuoloUtente.ADMIN) {
+            dati.put("utenti", utenti.getUtentiAttivi());
+            dati.put("ruoli", it.pewpewmf.platform.model.enums.RuoloUtente.values());
+        }
         return dati;
     }
 

@@ -18,7 +18,7 @@
     <p class="feedback-error" th:if="${errore != null}" th:text="${errore}" role="alert"></p>
     <div class="support-layout">
         <section aria-labelledby="list-title"><h2 id="list-title" th:text="${staff ? 'Ticket da gestire' : 'I tuoi ticket'}"></h2><div th:replace="~{ticket-lista :: elenco(${tickets})}"></div></section>
-        <section id="nuovo" class="support-form-panel" aria-labelledby="new-ticket-title">
+        <section th:if="${!staff}" id="nuovo" class="support-form-panel" aria-labelledby="new-ticket-title">
             <h2 id="new-ticket-title">Apri Nuovo Ticket</h2>
             <form method="post" th:action="@{/ticket/nuovo}" class="stack-form">
                 <div><label for="oggetto">Oggetto</label><input id="oggetto" name="oggetto" th:value="${oggetto}" maxlength="255" required></div>

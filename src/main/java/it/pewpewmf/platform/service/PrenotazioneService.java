@@ -44,7 +44,7 @@ public class PrenotazioneService {
     }
 
     @Transactional
-    @PreAuthorize("isAuthenticated() and !hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CLIENTE')")
     public Prenotazione creaPrenotazione(Long sessioneId, boolean conNoleggio,
                                          Collection<Long> attrezzatureIds) {
         return confermaPrenotazione(sessioneId, conNoleggio, attrezzatureIds);
@@ -59,7 +59,7 @@ public class PrenotazioneService {
     }
 
     @Transactional
-    @PreAuthorize("isAuthenticated() and !hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CLIENTE')")
     public Prenotazione confermaPrenotazione(Long sessioneId, boolean conNoleggio,
                                              Collection<Long> attrezzaturaIds) {
         Utente utente = utenti.getUtenteCorrente();
@@ -92,6 +92,7 @@ public class PrenotazioneService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('CLIENTE')")
     public void annullaPrenotazione(Long id) {
         Utente utente = utenti.getUtenteCorrente();
         Prenotazione prenotazione = entityManager.find(Prenotazione.class, id,

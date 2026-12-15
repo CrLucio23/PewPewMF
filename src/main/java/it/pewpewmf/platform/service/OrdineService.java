@@ -34,7 +34,7 @@ public class OrdineService {
 
     // L'attributo di sessione "carrello" contiene una Map<Long, Integer>: id articolo -> quantità.
     @Transactional
-    @PreAuthorize("isAuthenticated() and !hasRole('ADMIN')")
+    @PreAuthorize("hasRole('CLIENTE')")
     public Ordine creaOrdine(HttpSession sessione) {
         Ordine ordine = new Ordine();
         ordine.setUtente(utenti.getUtenteCorrente());

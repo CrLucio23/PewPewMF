@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
-import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -30,18 +29,19 @@ public class SecurityConfig {
                         .requestMatchers("/admin/utenti/**", "/admin/partners/**").hasRole("ADMIN")
                         .requestMatchers("/admin/prodotti/**", "/admin/ordini/**").hasAnyRole("ADMIN", "SUPPORTO")
                         .requestMatchers("/admin/eventi/**").hasAnyRole("ADMIN", "ORGANIZZATORE")
-                        .requestMatchers("/admin", "/admin/**").hasAnyRole("ADMIN", "SUPPORTO", "ORGANIZZATORE")
-                        .requestMatchers("/carrello", "/carrello/aggiungi", "/carrello/aggiorna", "/carrello/rimuovi")
-                                .access(new WebExpressionAuthorizationManager("!hasRole('ADMIN')"))
-                        .requestMatchers("/carrello/**", "/prenotazioni/**")
-                                .access(new WebExpressionAuthorizationManager("isAuthenticated() and !hasRole('ADMIN')"))
+                        .requestMatchers("/admin").hasAnyRole("ADMIN", "SUPPORTO", "ORGANIZZATORE")
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/carrello", "/carrello/**", "/prenotazioni", "/prenotazioni/**", "/account", "/account/**")
+                                .hasRole("CLIENTE")
+                        .requestMatchers("/ticket/nuovo").hasRole("CLIENTE")
+                        .requestMatchers("/ticket", "/ticket/**").hasAnyRole("CLIENTE", "ADMIN", "SUPPORTO")
                         .requestMatchers("/", "/catalogo/**", "/partner/**", "/eventi/**",
                                 "/api/attrezzature/**", "/api/soldato/zona/**", "/login", "/registrazione",
                                 "/css/**", "/js/**", "/images/**", "/img/**", "/uploads/prodotti/**").permitAll()
-                        .requestMatchers("/account/**", "/ticket/**").authenticated()
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login").successHandler((request, response, authentication) -> {
-                    if (authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+                    if (authentication.getAuthorities().stream().anyMatch(a ->
+                            java.util.Set.of("ROLE_ADMIN", "ROLE_SUPPORTO", "ROLE_ORGANIZZATORE").contains(a.getAuthority()))) {
                         new HttpSessionRequestCache().removeRequest(request, response);
                         response.sendRedirect(request.getContextPath() + "/admin");
                     } else {
@@ -55,12 +55,26 @@ public class SecurityConfig {
                             jakarta.servlet.http.HttpServletResponse response, jakarta.servlet.FilterChain chain)
                             throws java.io.IOException, jakarta.servlet.ServletException {
                         var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-                        if (auth != null && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)
-                                && utenti.findByUsername(auth.getName()).map(u -> u.isBloccato()).orElse(true)) {
-                            new org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler()
-                                    .logout(request, response, auth);
-                            response.sendRedirect(request.getContextPath() + "/login?blocked");
-                            return;
+                        if (auth != null && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+                            var utente = utenti.findByUsername(auth.getName()).orElse(null);
+                            if (utente == null || utente.isBloccato()) {
+                                new org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler()
+                                        .logout(request, response, auth);
+                                response.sendRedirect(request.getContextPath() + "/login?blocked");
+                                return;
+                            }
+                            var authorities = java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                                    "ROLE_" + utente.getRuolo().name()));
+                            if (!auth.getAuthorities().equals(authorities)) {
+                                var aggiornato = org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+                                        .authenticated(auth.getPrincipal(), auth.getCredentials(), authorities);
+                                aggiornato.setDetails(auth.getDetails());
+                                var context = org.springframework.security.core.context.SecurityContextHolder.createEmptyContext();
+                                context.setAuthentication(aggiornato);
+                                org.springframework.security.core.context.SecurityContextHolder.setContext(context);
+                                new org.springframework.security.web.context.HttpSessionSecurityContextRepository()
+                                        .saveContext(context, request, response);
+                            }
                         }
                         chain.doFilter(request, response);
                     }
