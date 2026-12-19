@@ -22,18 +22,24 @@
         <p>Crea il tuo account operatore.</p>
         <form method="post" th:action="@{/registrazione}" th:object="${registrazione}" class="stack-form">
             <div class="feedback-error" th:if="${#fields.hasAnyErrors()}" role="alert">
-                <p>Controlla i dati inseriti. La password deve contenere da 8 a 72 caratteri.</p>
+                <p>Registrazione non riuscita. Controlla i campi evidenziati.</p>
                 <p th:each="errore : ${#fields.globalErrors()}" th:text="${errore}"></p>
-                <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
             </div>
             <div class="form-pair">
-                <div><label for="nome">Nome</label><input id="nome" th:field="*{nome}" autocomplete="given-name" maxlength="255"></div>
-                <div><label for="cognome">Cognome</label><input id="cognome" th:field="*{cognome}" autocomplete="family-name" maxlength="255"></div>
+                <div><label for="nome">Nome</label><input id="nome" th:field="*{nome}" autocomplete="given-name" maxlength="255" th:attr="aria-invalid=${#fields.hasErrors('nome')} ? 'true'" required>
+                <p class="field-error" id="nome-error" role="alert" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p></div>
+                <div><label for="cognome">Cognome</label><input id="cognome" th:field="*{cognome}" autocomplete="family-name" maxlength="255" th:attr="aria-invalid=${#fields.hasErrors('cognome')} ? 'true'" required>
+                <p class="field-error" id="cognome-error" role="alert" th:if="${#fields.hasErrors('cognome')}" th:errors="*{cognome}"></p></div>
             </div>
-            <div><label for="username">Username</label><input id="username" th:field="*{username}" autocomplete="username" maxlength="255" required></div>
-            <div><label for="email">Email</label><input id="email" type="email" th:field="*{email}" autocomplete="email" maxlength="255" required></div>
-            <div><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-help" required>
-                <p id="password-help" class="field-help">Da 8 a 72 caratteri, entro 72 byte UTF-8.</p></div>
+            <div><label for="username">Username</label><input id="username" th:field="*{username}" autocomplete="username" maxlength="255" th:attr="aria-invalid=${#fields.hasErrors('username') or #fields.hasGlobalErrors()} ? 'true'" required>
+                <p class="field-error" id="username-error" role="alert" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p></div>
+            <div><label for="email">Email</label><input id="email" type="email" th:field="*{email}" autocomplete="email" maxlength="255" th:attr="aria-invalid=${#fields.hasErrors('email') or #fields.hasGlobalErrors()} ? 'true'" required>
+                <p class="field-error" id="email-error" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p></div>
+            <div><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-help" th:attr="aria-invalid=${#fields.hasErrors('password')} ? 'true'" required>
+                <p id="password-help" class="field-help">Da 8 a 72 caratteri, entro 72 byte UTF-8.</p>
+                <p class="field-error" id="password-error" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p></div>
+            <div><label for="confermaPassword">Conferma password</label><input id="confermaPassword" name="confermaPassword" type="password" autocomplete="new-password" maxlength="72" th:attr="aria-invalid=${#fields.hasErrors('confermaPassword')} ? 'true'" required>
+                <p class="field-error" id="confermaPassword-error" role="alert" th:if="${#fields.hasErrors('confermaPassword')}" th:errors="*{confermaPassword}"></p></div>
             <button class="primary-button" type="submit">Crea account</button>
         </form>
         <p class="auth-alternative">Hai già un account? <a class="detail-link" th:href="@{/login}">Accedi</a></p>

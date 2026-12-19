@@ -16,6 +16,7 @@
 <main id="main-content" class="discovery-shell panel-shell">
     <header class="discovery-heading account-heading"><div><h1>Il tuo account</h1><p>Benvenuto, <strong th:text="${utente.username}"></strong>.</p></div>
         <form method="post" th:action="@{/logout}"><button class="outline-button" type="submit">Esci</button></form></header>
+    <p th:if="${param.registrazioneSuccess != null}" class="feedback-success" role="status">Registrazione completata. Benvenuto!</p>
     <p th:if="${param.ordineSuccess != null}" class="feedback-success" role="status">Ordine confermato. Il carrello è stato svuotato.</p>
     <p th:if="${param.prenotazioneSuccess != null}" class="feedback-success" role="status">Prenotazione confermata.</p>
     <p th:if="${conferma != null}" th:text="${conferma}" class="feedback-success" role="status"></p>
