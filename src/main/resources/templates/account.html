@@ -23,6 +23,7 @@
             <button class="outline-button" type="submit">Esci</button>
         </form>
     </header>
+    <p th:if="${param.registrazioneSuccess != null}" class="feedback-success" role="status">Registrazione completata. Benvenuto!</p>
     <p th:if="${param.ordineSuccess != null}" class="feedback-success" role="status">Ordine confermato. Il carrello è
         stato svuotato.</p>
     <p th:if="${param.prenotazioneSuccess != null}" class="feedback-success" role="status">Prenotazione confermata.</p>
@@ -37,8 +38,7 @@
                     id="tab-prenotazioni" href="#prenotazioni">Eventi</a><a id="tab-tickets"
                                                                             href="#tickets">Assistenza</a>
             </nav>
-            <a sec:authorize="hasAnyRole('ADMIN','SUPPORTO','ORGANIZZATORE')" class="outline-button"
-               th:href="@{/admin}">Pannelli del mio ruolo</a></aside>
+        </aside>
         <div class="panel-content">
             <section id="panoramica" class="profile-panel"><h2>Panoramica</h2>
                 <dl sec:authorize="hasRole('CLIENTE')" class="account-summary">

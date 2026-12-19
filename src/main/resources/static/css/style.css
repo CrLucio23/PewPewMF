@@ -565,6 +565,8 @@ button:active,.primary-button:active { transform: translateY(1px); }
 .field-help { font-size: 10px; opacity: .6; }
 .feedback-error,.feedback-success,.booking-error { border: 0; border-left: 2px solid var(--color-red-mascot); background: rgb(74 30 30 / .2); padding: 16px 20px; font-size: 12px; }
 .feedback-success { border-color: var(--color-military-green); }
+.field-error { color: var(--color-gold-orange); font-size: 12px; margin: 8px 0 0; }
+.stack-form input[aria-invalid="true"] { border-color: var(--color-red-mascot); }
 .tactical-table { background: none; }
 .tactical-table th,.tactical-table td { border-color: rgb(238 217 179 / .1); font-size: 12px; }
 .tactical-table th { font-size: 10px; opacity: .5; text-transform: uppercase; letter-spacing: .08em; }

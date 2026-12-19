@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('CLIENTE','ADMIN','SUPPORTO')")
 @Transactional(readOnly = true)
 public class TicketSupportoService {
     private final TicketSupportoRepository tickets;
@@ -31,6 +32,7 @@ public class TicketSupportoService {
     }
 
     @Transactional
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('CLIENTE')")
     public TicketSupporto apriTicket(String oggetto, String categoria, PrioritaTicket priorita,
                                      String testo) {
         if (oggetto == null || oggetto.isBlank() || categoria == null || categoria.isBlank()
