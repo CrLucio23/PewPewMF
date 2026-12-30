@@ -44,3 +44,10 @@ src/
 │       ├── static/        # Fogli di stile CSS, script JS e immagini
 │       ├── templates/     # Template HTML Thymeleaf e fragment condivisi
 │       └── application.properties
+```
+
+---
+
+## Configurazione del database
+
+La password di PostgreSQL non è nel codice: l'applicazione e i test di sistema la leggono dalla variabile d'ambiente `PEWPEW_DB_PASSWORD`. Impostala prima dell'avvio, ad esempio in IntelliJ da **Run > Edit Configurations > Environment variables**.
